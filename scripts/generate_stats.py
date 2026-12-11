@@ -186,22 +186,23 @@ def render_language_arsenal_svg(user_data: dict, updated_str: str) -> str:
 
     total_bytes = sum(lang_totals.values()) or 1
     sorted_langs = sorted(lang_totals.items(), key=lambda x: x[1], reverse=True)[:6]
+    emerald_palette = ["#00FF41", "#00DC38", "#10B981", "#059669", "#047857", "#065F46"]
 
     # Stacked top progress bar segments (width 447)
     bar_width = 447.0
     x_cursor = 0.0
     bar_segments = []
     shown_bytes = sum(size for _, size in sorted_langs)
-    for name, size in sorted_langs:
+    for idx, (name, size) in enumerate(sorted_langs):
         seg_w = max(4.0, (size / total_bytes) * bar_width)
-        color = lang_colors.get(name, "#00FF41")
+        color = emerald_palette[idx % len(emerald_palette)]
         bar_segments.append(
-            f'<rect x="{x_cursor:.2f}" y="0" width="{seg_w:.2f}" height="10" fill="{html.escape(color)}"/>'
+            f'<rect x="{x_cursor:.2f}" y="0" width="{seg_w:.2f}" height="10" fill="{color}"/>'
         )
         x_cursor += seg_w
     if x_cursor < bar_width and total_bytes > shown_bytes:
         bar_segments.append(
-            f'<rect x="{x_cursor:.2f}" y="0" width="{bar_width - x_cursor:.2f}" height="10" fill="#30363D"/>'
+            f'<rect x="{x_cursor:.2f}" y="0" width="{bar_width - x_cursor:.2f}" height="10" fill="#1B2A22"/>'
         )
 
     # 2 columns x 3 rows of language telemetry bars (symmetric 24px left & right margins)
@@ -212,16 +213,16 @@ def render_language_arsenal_svg(user_data: dict, updated_str: str) -> str:
         row = idx // 2
         gx = 24 + col * 235
         gy = 92 + row * 35
-        color = lang_colors.get(name, "#00FF41")
+        color = emerald_palette[idx % len(emerald_palette)]
         track_w = 212.0
         fill_w = max(5.0, (pct / 100.0) * track_w)
         lang_rows.append(
             f'<g transform="translate({gx}, {gy})">'
-            f'<circle cx="5" cy="-4" r="4" fill="{html.escape(color)}"/>'
+            f'<circle cx="5" cy="-4" r="4" fill="{color}"/>'
             f'<text x="15" y="0" font-family="\'JetBrains Mono\', \'Fira Code\', monospace" font-size="11.5" font-weight="700" fill="#E6EDF3">{html.escape(name)}</text>'
             f'<text x="212" y="0" text-anchor="end" font-family="\'JetBrains Mono\', \'Fira Code\', monospace" font-size="11" font-weight="600" fill="#00FF41">{pct:.1f}%</text>'
             f'<rect x="0" y="7" width="{track_w}" height="5.5" rx="2.75" fill="#161B22"/>'
-            f'<rect x="0" y="7" width="{fill_w:.2f}" height="5.5" rx="2.75" fill="{html.escape(color)}"/>'
+            f'<rect x="0" y="7" width="{fill_w:.2f}" height="5.5" rx="2.75" fill="{color}"/>'
             f'</g>'
         )
 
